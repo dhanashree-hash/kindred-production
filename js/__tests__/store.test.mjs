@@ -1,7 +1,12 @@
+// Kindred — store tests using Node.js built-in test runner (node:test).
+// No jest, no babel — zero external test dependencies.
+
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { reducer } from '../store.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Test fixtures
+// Fixtures
 // ─────────────────────────────────────────────────────────────────────────────
 
 const WORKSHOPS = [
@@ -35,18 +40,18 @@ const BASE_STATE = {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// NAVIGATE — input validation
+// NAVIGATE
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('NAVIGATE', () => {
   test('transitions to a valid screen', () => {
     const next = reducer(BASE_STATE, { type: 'NAVIGATE', screen: 'pairs' });
-    expect(next.activeScreen).toBe('pairs');
+    assert.strictEqual(next.activeScreen, 'pairs');
   });
 
   test('ignores an unrecognised screen name', () => {
     const next = reducer(BASE_STATE, { type: 'NAVIGATE', screen: 'admin_dashboard' });
-    expect(next.activeScreen).toBe('discover');
+    assert.strictEqual(next.activeScreen, 'discover');
   });
 });
 
@@ -64,13 +69,13 @@ describe('ACCEPT_REVEAL', () => {
 
   test('accepts an incoming request addressed to the current user', () => {
     const next = reducer(stateWithRequest, { type: 'ACCEPT_REVEAL', requestId: 'req-1' });
-    expect(next.pairingRequests[0].status).toBe('accepted');
+    assert.strictEqual(next.pairingRequests[0].status, 'accepted');
   });
 
   test('ignores an accept attempt from the sender (not the recipient)', () => {
     const senderState = { ...stateWithRequest, currentUserId: 'user-2' };
     const next = reducer(senderState, { type: 'ACCEPT_REVEAL', requestId: 'req-1' });
-    expect(next.pairingRequests[0].status).toBe('incoming');
+    assert.strictEqual(next.pairingRequests[0].status, 'incoming');
   });
 });
 
@@ -78,7 +83,7 @@ describe('ACCEPT_REVEAL', () => {
 // SEND_REQUEST — deduplication
 // ─────────────────────────────────────────────────────────────────────────────
 
-describe('SEND_REQUEST — deduplication', () => {
+describe('SEND_REQUEST', () => {
   const stateWithNeighbor = {
     ...BASE_STATE,
     neighbors: [{ id: 'n-1', userId: 'user-2', sharedWorkshopIds: ['ws-001'] }],
@@ -86,13 +91,13 @@ describe('SEND_REQUEST — deduplication', () => {
 
   test('adds a new pairing request', () => {
     const next = reducer(stateWithNeighbor, { type: 'SEND_REQUEST', neighborId: 'n-1' });
-    expect(next.pairingRequests).toHaveLength(1);
-    expect(next.pairingRequests[0].status).toBe('outgoing');
+    assert.strictEqual(next.pairingRequests.length, 1);
+    assert.strictEqual(next.pairingRequests[0].status, 'outgoing');
   });
 
   test('does not create a duplicate outgoing request', () => {
-    const first = reducer(stateWithNeighbor, { type: 'SEND_REQUEST', neighborId: 'n-1' });
-    const second = reducer(first, { type: 'SEND_REQUEST', neighborId: 'n-1' });
-    expect(second.pairingRequests).toHaveLength(1);
+    const first  = reducer(stateWithNeighbor, { type: 'SEND_REQUEST', neighborId: 'n-1' });
+    const second = reducer(first,             { type: 'SEND_REQUEST', neighborId: 'n-1' });
+    assert.strictEqual(second.pairingRequests.length, 1);
   });
 });
