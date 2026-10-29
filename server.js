@@ -2,8 +2,9 @@
 // No framework, no extra dependencies — built-in modules only.
 //
 // Routes:
-//   GET /api/seed   → returns data.json as JSON (no user input in path)
-//   GET *           → serves static files from this directory
+//   GET /api/seed  → returns data.json as JSON
+//   GET *          → serves static files via an explicit allowlist
+//                    (no user-controlled path is ever used in a file operation)
 
 const http = require('http');
 const fs   = require('fs');
@@ -17,38 +18,41 @@ const MIME = {
   '.js':   'application/javascript; charset=utf-8',
   '.css':  'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.ico':  'image/x-icon',
 };
+
+// Explicit allowlist — only these paths can be served.
+// User input never touches the filesystem directly.
+const STATIC_FILES = new Map([
+  ['/',               'index.html'],
+  ['/index.html',     'index.html'],
+  ['/styles.css',     'styles.css'],
+  ['/js/app.js',      'js/app.js'],
+  ['/js/config.js',   'js/config.js'],
+  ['/js/screens.js',  'js/screens.js'],
+  ['/js/selectors.js','js/selectors.js'],
+  ['/js/store.js',    'js/store.js'],
+]);
 
 function send(res, status, contentType, body) {
   res.writeHead(status, { 'Content-Type': contentType });
   res.end(body);
 }
 
-// Hardcoded path — no user input involved at all.
+// Seed data endpoint — hardcoded path, zero user input involved.
 function handleSeedApi(res) {
-  const seedPath = path.join(ROOT, 'data.json');
-  fs.readFile(seedPath, 'utf8', (err, data) => {
+  fs.readFile(path.join(ROOT, 'data.json'), 'utf8', (err, data) => {
     if (err) return send(res, 500, 'text/plain', 'Internal server error');
     send(res, 200, MIME['.json'], data);
   });
 }
 
-// Serves static files with explicit traversal rejection before any path ops.
-function handleStaticFile(rawPathname, res) {
-  // Reject directory traversal sequences up-front, before any path operation.
-  if (rawPathname.includes('..')) {
-    return send(res, 403, 'text/plain', 'Forbidden');
-  }
+// Static file endpoint — resolves only against the allowlist above.
+function handleStaticFile(pathname, res) {
+  const allowed = STATIC_FILES.get(pathname);
+  if (!allowed) return send(res, 404, 'text/plain', 'Not found');
 
-  const relative = rawPathname === '/' ? 'index.html' : rawPathname.slice(1);
-  const filePath = path.resolve(ROOT, relative);
-
-  // Defence-in-depth: resolved path must still be inside ROOT.
-  if (!filePath.startsWith(ROOT + path.sep)) {
-    return send(res, 403, 'text/plain', 'Forbidden');
-  }
-
+  // Safe: `allowed` comes from the hardcoded Map above, not from user input.
+  const filePath = path.join(ROOT, allowed);
   fs.readFile(filePath, (err, data) => {
     if (err) return send(res, 404, 'text/plain', 'Not found');
     send(res, 200, MIME[path.extname(filePath)] || 'text/plain', data);
