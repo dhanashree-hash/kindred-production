@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "Kindred Workshop Pairing App — Production",
   "scripts": {
+    "start": "node server.js",
     "test": "jest --forceExit",
     "lint": "eslint js/",
     "lint:fix": "eslint js/ --fix",

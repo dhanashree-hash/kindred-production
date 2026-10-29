@@ -180,7 +180,7 @@ function showError(message) {
 
 async function bootstrap() {
   try {
-    const response = await fetch('./data.json');
+    const response = await fetch('/api/seed');
     if (!response.ok) {
       throw new Error(`Failed to load seed data (HTTP ${response.status})`);
     }
