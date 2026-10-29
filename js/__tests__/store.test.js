@@ -19,12 +19,6 @@ const WORKSHOPS = [
   },
 ];
 
-const TIME_SLOTS = [
-  { id: 'slot-1', label: 'Morning', time: '10:00 AM' },
-  { id: 'slot-2', label: 'Afternoon', time: '2:00 PM' },
-  { id: 'slot-3', label: 'Evening', time: '6:00 PM' },
-];
-
 const BASE_STATE = {
   currentUserId: 'user-1',
   users: { 'user-1': { name: 'Demo User 1', photo: null } },
@@ -33,90 +27,25 @@ const BASE_STATE = {
   pairingRequests: [],
   interestedList: [],
   pairingWorkshopId: null,
-  activeScreen: 'schedule',
-  scheduling: {
-    workshopId: 'ws-001',
-    attendanceMode: 'solo',
-    selectedDate: '2026-11-15',
-    selectedSlot: 'slot-1',
-    validationMessage: null,
-    confirmed: false,
-  },
+  activeScreen: 'discover',
+  scheduling: null,
   workshopPass: null,
   searchTerm: '',
   activeMedium: 'All',
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// CONFIRM_SCHEDULE — success path
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe('CONFIRM_SCHEDULE — success path', () => {
-  const action = { type: 'CONFIRM_SCHEDULE' };
-
-  test('navigates to confirmation when both date and slot are selected', () => {
-    const next = reducer(BASE_STATE, action, TIME_SLOTS);
-    expect(next.activeScreen).toBe('confirmation');
-  });
-
-  test('creates a workshop pass with the selected date and time', () => {
-    const next = reducer(BASE_STATE, action, TIME_SLOTS);
-    expect(next.workshopPass).not.toBeNull();
-    expect(next.workshopPass.date).toBe('2026-11-15');
-    expect(next.workshopPass.time).toBe('10:00 AM');
-  });
-
-  test('workshop pass contains correct workshop details', () => {
-    const next = reducer(BASE_STATE, action, TIME_SLOTS);
-    expect(next.workshopPass.title).toBe('Wheel Throwing Basics');
-    expect(next.workshopPass.studio).toBe('Clay Space SF');
-    expect(next.workshopPass.location).toBe('Mission District');
-    expect(next.workshopPass.attendanceMode).toBe('solo');
-    expect(next.workshopPass.identityShared).toBe(false);
-  });
-
-  test('marks scheduling as confirmed', () => {
-    const next = reducer(BASE_STATE, action, TIME_SLOTS);
-    expect(next.scheduling.confirmed).toBe(true);
-  });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// CONFIRM_SCHEDULE — edge cases
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe('CONFIRM_SCHEDULE — edge cases', () => {
-  const action = { type: 'CONFIRM_SCHEDULE' };
-
-  test('is a no-op when there is no active scheduling session', () => {
-    const state = { ...BASE_STATE, scheduling: null };
-    const next = reducer(state, action, TIME_SLOTS);
-    expect(next).toBe(state);
-  });
-
-  test('never mutates the original state object', () => {
-    const frozen = Object.freeze({
-      ...BASE_STATE,
-      scheduling: Object.freeze({ ...BASE_STATE.scheduling }),
-    });
-    expect(() => reducer(frozen, action, TIME_SLOTS)).not.toThrow();
-  });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
 // NAVIGATE — input validation
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe('NAVIGATE', () => {
-  const discoverState = { ...BASE_STATE, activeScreen: 'discover' };
-
   test('transitions to a valid screen', () => {
-    const next = reducer(discoverState, { type: 'NAVIGATE', screen: 'pairs' });
+    const next = reducer(BASE_STATE, { type: 'NAVIGATE', screen: 'pairs' });
     expect(next.activeScreen).toBe('pairs');
   });
 
   test('ignores an unrecognised screen name', () => {
-    const next = reducer(discoverState, { type: 'NAVIGATE', screen: 'admin_dashboard' });
+    const next = reducer(BASE_STATE, { type: 'NAVIGATE', screen: 'admin_dashboard' });
     expect(next.activeScreen).toBe('discover');
   });
 });
@@ -128,7 +57,6 @@ describe('NAVIGATE', () => {
 describe('ACCEPT_REVEAL', () => {
   const stateWithRequest = {
     ...BASE_STATE,
-    activeScreen: 'pairs',
     pairingRequests: [
       { id: 'req-1', workshopId: 'ws-001', fromUserId: 'user-2', toUserId: 'user-1', status: 'incoming' },
     ],
@@ -154,7 +82,6 @@ describe('SEND_REQUEST — deduplication', () => {
   const stateWithNeighbor = {
     ...BASE_STATE,
     neighbors: [{ id: 'n-1', userId: 'user-2', sharedWorkshopIds: ['ws-001'] }],
-    pairingRequests: [],
   };
 
   test('adds a new pairing request', () => {

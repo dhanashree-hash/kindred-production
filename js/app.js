@@ -67,9 +67,17 @@ function renderBottomNav(state) {
     if (isActive) button.setAttribute('aria-current', 'page');
     button.dataset.testid = `bottom-nav-${screen}`;
 
-    button.innerHTML = `
-      <span class="kd-nav-icon" aria-hidden="true">${icon}</span>
-      <span class="kd-nav-label">${label}</span>`;
+    const iconSpan = document.createElement('span');
+    iconSpan.className = 'kd-nav-icon';
+    iconSpan.setAttribute('aria-hidden', 'true');
+    iconSpan.innerHTML = icon; // static SVG string — no user data
+
+    const labelSpan = document.createElement('span');
+    labelSpan.className = 'kd-nav-label';
+    labelSpan.textContent = label; // static string from NAV_ENTRIES
+
+    button.appendChild(iconSpan);
+    button.appendChild(labelSpan);
 
     button.addEventListener('click', () => {
       store.dispatch({ type: 'NAVIGATE', screen });
@@ -175,7 +183,12 @@ function render() {
 
 function showError(message) {
   if (loadingEl) loadingEl.classList.add('kd-hidden');
-  appEl.innerHTML = `<div class="kd-error"><p>${message}</p></div>`;
+  const div = document.createElement('div');
+  div.className = 'kd-error';
+  const p = document.createElement('p');
+  p.textContent = message;
+  div.appendChild(p);
+  appEl.replaceChildren(div);
 }
 
 async function bootstrap() {
