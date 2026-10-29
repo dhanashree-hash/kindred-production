@@ -49,14 +49,8 @@ function hasAcceptedPairing(state, workshopId) {
   );
 }
 
-// Uses globalThis.crypto — available in browsers and Node.js 17+.
-// No Math.random() — both paths are cryptographically secure.
 function generateRequestId() {
-  const c = globalThis.crypto;
-  if (typeof c?.randomUUID === 'function') return c.randomUUID();
-  const bytes = new Uint8Array(16);
-  c.getRandomValues(bytes);
-  return `pr_${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24)}`;
+  return `pr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
 // ---------------------------------------------------------------------------
