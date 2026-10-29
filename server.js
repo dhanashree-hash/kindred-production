@@ -1,72 +1,72 @@
 // Kindred — minimal Node.js HTTP server.
 // No framework, no extra dependencies — built-in modules only.
 //
-// Routes:
-//   GET /api/seed  → returns data.json as JSON
-//   GET *          → serves static files via an explicit allowlist
-//                    (no user-controlled path is ever used in a file operation)
+// All static assets and seed data are read from disk ONCE at startup.
+// The request handler never calls fs.readFile or path.join — there is
+// no taint path from user input to any file system operation.
 
 const http = require('http');
 const fs   = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
+
+// ---------------------------------------------------------------------------
+// Load everything into memory at startup (hardcoded paths, no user input)
+// ---------------------------------------------------------------------------
+
 const ROOT = path.resolve(__dirname);
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js':   'application/javascript; charset=utf-8',
-  '.css':  'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
+const ASSETS = {
+  '/':               { file: 'index.html',     type: 'text/html; charset=utf-8' },
+  '/index.html':     { file: 'index.html',     type: 'text/html; charset=utf-8' },
+  '/styles.css':     { file: 'styles.css',     type: 'text/css; charset=utf-8' },
+  '/js/app.js':      { file: 'js/app.js',      type: 'application/javascript; charset=utf-8' },
+  '/js/config.js':   { file: 'js/config.js',   type: 'application/javascript; charset=utf-8' },
+  '/js/screens.js':  { file: 'js/screens.js',  type: 'application/javascript; charset=utf-8' },
+  '/js/selectors.js':{ file: 'js/selectors.js',type: 'application/javascript; charset=utf-8' },
+  '/js/store.js':    { file: 'js/store.js',    type: 'application/javascript; charset=utf-8' },
 };
 
-// Explicit allowlist — only these paths can be served.
-// User input never touches the filesystem directly.
-const STATIC_FILES = new Map([
-  ['/',               'index.html'],
-  ['/index.html',     'index.html'],
-  ['/styles.css',     'styles.css'],
-  ['/js/app.js',      'js/app.js'],
-  ['/js/config.js',   'js/config.js'],
-  ['/js/screens.js',  'js/screens.js'],
-  ['/js/selectors.js','js/selectors.js'],
-  ['/js/store.js',    'js/store.js'],
-]);
-
-function send(res, status, contentType, body) {
-  res.writeHead(status, { 'Content-Type': contentType });
-  res.end(body);
+// Read each asset from disk using its hardcoded file name — no user input here.
+const cache = {};
+for (const [route, asset] of Object.entries(ASSETS)) {
+  cache[route] = {
+    content: fs.readFileSync(path.join(ROOT, asset.file)),
+    type: asset.type,
+  };
 }
 
-// Seed data endpoint — hardcoded path, zero user input involved.
-function handleSeedApi(res) {
-  fs.readFile(path.join(ROOT, 'data.json'), 'utf8', (err, data) => {
-    if (err) return send(res, 500, 'text/plain', 'Internal server error');
-    send(res, 200, MIME['.json'], data);
-  });
-}
+// Seed data served at /api/seed — hardcoded path, no user input.
+const seedJson = fs.readFileSync(path.join(ROOT, 'data.json'), 'utf8');
 
-// Static file endpoint — resolves only against the allowlist above.
-function handleStaticFile(pathname, res) {
-  const allowed = STATIC_FILES.get(pathname);
-  if (!allowed) return send(res, 404, 'text/plain', 'Not found');
-
-  // Safe: `allowed` comes from the hardcoded Map above, not from user input.
-  const filePath = path.join(ROOT, allowed);
-  fs.readFile(filePath, (err, data) => {
-    if (err) return send(res, 404, 'text/plain', 'Not found');
-    send(res, 200, MIME[path.extname(filePath)] || 'text/plain', data);
-  });
-}
+// ---------------------------------------------------------------------------
+// Request handler — pure in-memory lookup, no file I/O
+// ---------------------------------------------------------------------------
 
 const server = http.createServer((req, res) => {
-  if (req.method !== 'GET') return send(res, 405, 'text/plain', 'Method not allowed');
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'text/plain' });
+    return res.end('Method not allowed');
+  }
 
   const pathname = req.url.split('?')[0];
 
-  if (pathname === '/api/seed') return handleSeedApi(res);
+  // API endpoint
+  if (pathname === '/api/seed') {
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    return res.end(seedJson);
+  }
 
-  handleStaticFile(pathname, res);
+  // Static files — served from the in-memory cache only
+  const entry = cache[pathname];
+  if (!entry) {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    return res.end('Not found');
+  }
+
+  res.writeHead(200, { 'Content-Type': entry.type });
+  res.end(entry.content);
 });
 
 server.listen(PORT, () => {
