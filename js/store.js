@@ -49,8 +49,10 @@ function hasAcceptedPairing(state, workshopId) {
   );
 }
 
+let _idCounter = 0;
 function generateRequestId() {
-  return `pr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+  _idCounter += 1;
+  return `pr_${Date.now().toString(36)}_${_idCounter.toString(36)}`;
 }
 
 // ---------------------------------------------------------------------------

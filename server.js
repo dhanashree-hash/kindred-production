@@ -2,7 +2,7 @@
 // No framework, no extra dependencies — built-in modules only.
 //
 // Routes:
-//   GET /api/seed   → returns data.json (the app's seed data)
+//   GET /api/seed   → returns data.json as JSON (no user input in path)
 //   GET *           → serves static files from this directory
 
 const http = require('http');
@@ -10,7 +10,7 @@ const fs   = require('fs');
 const path = require('path');
 
 const PORT = process.env.PORT || 3000;
-const ROOT = __dirname;
+const ROOT = path.resolve(__dirname);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -25,30 +25,44 @@ function send(res, status, contentType, body) {
   res.end(body);
 }
 
-const server = http.createServer((req, res) => {
-  // ── API ──────────────────────────────────────────────────────────────────
-  if (req.method === 'GET' && req.url === '/api/seed') {
-    fs.readFile(path.join(ROOT, 'data.json'), 'utf8', (err, data) => {
-      if (err) return send(res, 500, 'text/plain', 'Internal server error');
-      send(res, 200, MIME['.json'], data);
-    });
-    return;
+// Hardcoded path — no user input involved at all.
+function handleSeedApi(res) {
+  const seedPath = path.join(ROOT, 'data.json');
+  fs.readFile(seedPath, 'utf8', (err, data) => {
+    if (err) return send(res, 500, 'text/plain', 'Internal server error');
+    send(res, 200, MIME['.json'], data);
+  });
+}
+
+// Serves static files with explicit traversal rejection before any path ops.
+function handleStaticFile(rawPathname, res) {
+  // Reject directory traversal sequences up-front, before any path operation.
+  if (rawPathname.includes('..')) {
+    return send(res, 403, 'text/plain', 'Forbidden');
   }
 
-  // ── Static files ─────────────────────────────────────────────────────────
-  const urlPath  = req.url === '/' ? '/index.html' : req.url.split('?')[0];
-  const filePath = path.normalize(path.join(ROOT, urlPath));
+  const relative = rawPathname === '/' ? 'index.html' : rawPathname.slice(1);
+  const filePath = path.resolve(ROOT, relative);
 
-  // Path traversal guard — reject anything that escapes the project root.
-  if (!filePath.startsWith(ROOT + path.sep) && filePath !== ROOT) {
+  // Defence-in-depth: resolved path must still be inside ROOT.
+  if (!filePath.startsWith(ROOT + path.sep)) {
     return send(res, 403, 'text/plain', 'Forbidden');
   }
 
   fs.readFile(filePath, (err, data) => {
     if (err) return send(res, 404, 'text/plain', 'Not found');
-    const ext = path.extname(filePath);
-    send(res, 200, MIME[ext] || 'text/plain', data);
+    send(res, 200, MIME[path.extname(filePath)] || 'text/plain', data);
   });
+}
+
+const server = http.createServer((req, res) => {
+  if (req.method !== 'GET') return send(res, 405, 'text/plain', 'Method not allowed');
+
+  const pathname = req.url.split('?')[0];
+
+  if (pathname === '/api/seed') return handleSeedApi(res);
+
+  handleStaticFile(pathname, res);
 });
 
 server.listen(PORT, () => {
