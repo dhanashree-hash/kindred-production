@@ -76,32 +76,3 @@ jobs:
           echo "  Health check passed."
           echo "  App live at: staging.kindred.app"
           echo "========================================"
-
-  production-gate:
-    needs: deploy-staging
-    delegates:
-      uses: cloudbees-io/manual-approval/custom-job.yml@v1
-      with:
-        instructions: "Staging deployment verified for kindred-production. Review and approve to release to production."
-        timeout-minutes: "60"
-
-  deploy-production:
-    needs: production-gate
-    steps:
-      - name: Deploy to production
-        uses: docker://alpine:latest
-        run: |
-          echo "========================================"
-          echo "  Deploying to Production"
-          echo "========================================"
-          echo "  App     : kindred-production"
-          echo "  Commit  : $CLOUDBEES_SHA"
-          echo "  Version : v1.0.$CLOUDBEES_RUN_NUMBER"
-          echo "========================================"
-          sleep 3
-          echo "  Running production health checks..."
-          sleep 1
-          echo "  All systems operational."
-          echo "  App live at: kindred.app"
-          echo "  Production deployment complete."
-          echo "========================================"
