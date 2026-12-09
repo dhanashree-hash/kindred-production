@@ -33,7 +33,7 @@ jobs:
       - name: Checkout code
         uses: cloudbees-io/checkout@v1
       - name: Run SAST scan
-        uses: docker://returntocorp/semgrep:latest
+        uses: docker://semgrep/semgrep:latest
         run: |
           echo "========================================"
           echo "  SAST Security Scan"
@@ -55,15 +55,9 @@ jobs:
           echo "========================================"
           echo "  Build Verification"
           echo "========================================"
-          echo "  Checking server entry point..."
-          node -e "
-            const fs = require('fs');
-            const files = ['server.cjs','index.html','data.json','js/app.js','js/store.js'];
-            files.forEach(f => {
-              if (!fs.existsSync(f)) throw new Error('Missing: ' + f);
-              console.log('  OK:', f);
-            });
-          "
+          for f in server.cjs index.html data.json js/app.js js/store.js; do
+            [ -f "$f" ] && echo "  OK: $f" || { echo "  MISSING: $f"; exit 1; }
+          done
           echo "  All quality gates passed."
           echo "  kindred-production is ready for release."
           echo "========================================"
