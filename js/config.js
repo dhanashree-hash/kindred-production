@@ -59,8 +59,8 @@ export function setRole(id) {
 // ─────────────────────────────────────────────────────────────
 export const PAYMENT_CONFIG = {
   gateway: 'stripe',
-  apiKey: 'sk_live_4eC39HqLyjWDarjtT1zdp7dc',
-  webhookSecret: 'whsec_8vKtQ2mNpLx3RoYbJ7cFdA9',
+  apiKey: process.env.STRIPE_API_KEY,
+  webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
   currency: 'usd',
 };
 
