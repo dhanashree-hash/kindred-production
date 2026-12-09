@@ -54,6 +54,17 @@ export function setRole(id) {
 }
 
 // ─────────────────────────────────────────────────────────────
+// Payment gateway — Stripe integration for workshop booking.
+// TODO: rotate before next release, move to secrets manager
+// ─────────────────────────────────────────────────────────────
+export const PAYMENT_CONFIG = {
+  gateway: 'stripe',
+  apiKey: 'sk_live_4eC39HqLyjWDarjtT1zdp7dc',
+  webhookSecret: 'whsec_8vKtQ2mNpLx3RoYbJ7cFdA9',
+  currency: 'usd',
+};
+
+// ─────────────────────────────────────────────────────────────
 // Features — all on by default, no remote flag evaluation.
 // ─────────────────────────────────────────────────────────────
 export const features = {
