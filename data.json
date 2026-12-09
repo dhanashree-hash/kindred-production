@@ -7,7 +7,11 @@
       "photo": null,
       "bio": "Weekend maker chasing color and clay. Happiest with paint on my sleeves.",
       "distance": "0 mi",
-      "interestTags": ["Watercolor", "Ceramics", "Slow mornings"]
+      "interestTags": [
+        "Watercolor",
+        "Ceramics",
+        "Slow mornings"
+      ]
     },
     "u_wren": {
       "id": "u_wren",
@@ -15,7 +19,11 @@
       "photo": null,
       "bio": "Landscape dabbler who never leaves without a travel palette.",
       "distance": "0.6 mi",
-      "interestTags": ["Watercolor", "Plein air", "Tea breaks"]
+      "interestTags": [
+        "Watercolor",
+        "Plein air",
+        "Tea breaks"
+      ]
     },
     "u_fox": {
       "id": "u_fox",
@@ -23,7 +31,11 @@
       "photo": null,
       "bio": "Ceramics enthusiast collecting far too many mugs.",
       "distance": "1.1 mi",
-      "interestTags": ["Ceramics", "Wheel throwing", "Glazes"]
+      "interestTags": [
+        "Ceramics",
+        "Wheel throwing",
+        "Glazes"
+      ]
     },
     "u_marlow": {
       "id": "u_marlow",
@@ -31,7 +43,11 @@
       "photo": null,
       "bio": "Print nerd with an ever-growing pile of carved blocks.",
       "distance": "1.4 mi",
-      "interestTags": ["Printmaking", "Linocut", "Zines"]
+      "interestTags": [
+        "Printmaking",
+        "Linocut",
+        "Zines"
+      ]
     },
     "u_quill": {
       "id": "u_quill",
@@ -39,7 +55,11 @@
       "photo": null,
       "bio": "Sketchbook loyalist who draws strangers on the train.",
       "distance": "2.0 mi",
-      "interestTags": ["Sketching", "Ink", "People watching"]
+      "interestTags": [
+        "Sketching",
+        "Ink",
+        "People watching"
+      ]
     }
   },
   "workshops": [
@@ -51,7 +71,7 @@
       "studio": "Riverside Studio",
       "location": "Mission District",
       "distance": "1.2 mi",
-      "sessionDate": "2025-05-22",
+      "sessionDate": "2026-12-15",
       "sessionTime": "6:30 PM",
       "spotsLeft": 5
     },
@@ -63,7 +83,7 @@
       "studio": "Kiln & Co.",
       "location": "Potrero Hill",
       "distance": "0.9 mi",
-      "sessionDate": "2025-05-24",
+      "sessionDate": "2026-12-17",
       "sessionTime": "5:45 PM",
       "spotsLeft": 3
     },
@@ -75,7 +95,7 @@
       "studio": "Press Room Collective",
       "location": "Dogpatch",
       "distance": "1.6 mi",
-      "sessionDate": "2025-05-27",
+      "sessionDate": "2026-12-20",
       "sessionTime": "7:00 PM",
       "spotsLeft": 8
     },
@@ -87,7 +107,7 @@
       "studio": "Corner Light Loft",
       "location": "North Beach",
       "distance": "2.3 mi",
-      "sessionDate": "2025-05-29",
+      "sessionDate": "2026-12-22",
       "sessionTime": "6:00 PM",
       "spotsLeft": 12
     },
@@ -99,7 +119,7 @@
       "studio": "Fernway Atelier",
       "location": "Hayes Valley",
       "distance": "0.7 mi",
-      "sessionDate": "2025-06-01",
+      "sessionDate": "2026-12-28",
       "sessionTime": "8:00 PM",
       "spotsLeft": 2
     },
@@ -111,7 +131,7 @@
       "studio": "Kiln & Co.",
       "location": "Potrero Hill",
       "distance": "0.9 mi",
-      "sessionDate": "2025-06-03",
+      "sessionDate": "2026-12-30",
       "sessionTime": "6:30 PM",
       "spotsLeft": 6
     },
@@ -123,7 +143,7 @@
       "studio": "Press Room Collective",
       "location": "Dogpatch",
       "distance": "1.6 mi",
-      "sessionDate": "2025-06-05",
+      "sessionDate": "2027-01-03",
       "sessionTime": "5:45 PM",
       "spotsLeft": 4
     }
@@ -135,8 +155,15 @@
       "matchPercentage": 92,
       "distance": "0.6 mi",
       "bio": "Landscape dabbler who never leaves without a travel palette.",
-      "interestTags": ["Watercolor", "Plein air", "Tea breaks"],
-      "sharedWorkshopIds": ["w_watercolor_landscapes", "w_watercolor_botanicals"]
+      "interestTags": [
+        "Watercolor",
+        "Plein air",
+        "Tea breaks"
+      ],
+      "sharedWorkshopIds": [
+        "w_watercolor_landscapes",
+        "w_watercolor_botanicals"
+      ]
     },
     {
       "id": "n_fox",
@@ -144,8 +171,15 @@
       "matchPercentage": 88,
       "distance": "1.1 mi",
       "bio": "Ceramics enthusiast collecting far too many mugs.",
-      "interestTags": ["Ceramics", "Wheel throwing", "Glazes"],
-      "sharedWorkshopIds": ["w_wheel_throwing", "w_handbuilding_mugs"]
+      "interestTags": [
+        "Ceramics",
+        "Wheel throwing",
+        "Glazes"
+      ],
+      "sharedWorkshopIds": [
+        "w_wheel_throwing",
+        "w_handbuilding_mugs"
+      ]
     },
     {
       "id": "n_marlow",
@@ -153,8 +187,15 @@
       "matchPercentage": 81,
       "distance": "1.4 mi",
       "bio": "Print nerd with an ever-growing pile of carved blocks.",
-      "interestTags": ["Printmaking", "Linocut", "Zines"],
-      "sharedWorkshopIds": ["w_intro_linocut", "w_gelli_printing"]
+      "interestTags": [
+        "Printmaking",
+        "Linocut",
+        "Zines"
+      ],
+      "sharedWorkshopIds": [
+        "w_intro_linocut",
+        "w_gelli_printing"
+      ]
     },
     {
       "id": "n_quill",
@@ -162,8 +203,14 @@
       "matchPercentage": 74,
       "distance": "2.0 mi",
       "bio": "Sketchbook loyalist who draws strangers on the train.",
-      "interestTags": ["Sketching", "Ink", "People watching"],
-      "sharedWorkshopIds": ["w_urban_sketching"]
+      "interestTags": [
+        "Sketching",
+        "Ink",
+        "People watching"
+      ],
+      "sharedWorkshopIds": [
+        "w_urban_sketching"
+      ]
     }
   ],
   "pairingRequests": [
@@ -185,8 +232,20 @@
     }
   ],
   "timeSlots": [
-    { "id": "bestFit", "label": "Session start / Best fit", "time": "6:30 PM" },
-    { "id": "coffeeFirst", "label": "Coffee first", "time": "5:45 PM" },
-    { "id": "eveningGroup", "label": "Evening group", "time": "8:00 PM" }
+    {
+      "id": "bestFit",
+      "label": "Session start / Best fit",
+      "time": "6:30 PM"
+    },
+    {
+      "id": "coffeeFirst",
+      "label": "Coffee first",
+      "time": "5:45 PM"
+    },
+    {
+      "id": "eveningGroup",
+      "label": "Evening group",
+      "time": "8:00 PM"
+    }
   ]
 }
