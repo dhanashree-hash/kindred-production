@@ -73,10 +73,44 @@ jobs:
           echo "  Branch  : $CLOUDBEES_BRANCH"
           echo "========================================"
           sleep 2
-          echo "  Running pre-deploy health checks..."
-          sleep 1
           echo "  Health check passed."
           echo "  App live at: staging.kindred.app"
           echo "========================================"
-          echo "  Staging deployment complete."
+
+  production-gate:
+    needs: deploy-staging
+    gate:
+      type: approval
+      approvers:
+        - role: admin
+    steps:
+      - name: Production approval
+        uses: docker://alpine:latest
+        run: |
+          echo "========================================"
+          echo "  Production Approval Received"
+          echo "========================================"
+          echo "  Approved by: $CLOUDBEES_ACTOR"
+          echo "  Promoting kindred-production to production..."
+          echo "========================================"
+
+  deploy-production:
+    needs: production-gate
+    steps:
+      - name: Deploy to production
+        uses: docker://alpine:latest
+        run: |
+          echo "========================================"
+          echo "  Deploying to Production"
+          echo "========================================"
+          echo "  App     : kindred-production"
+          echo "  Commit  : $CLOUDBEES_SHA"
+          echo "  Version : v1.0.$CLOUDBEES_RUN_NUMBER"
+          echo "========================================"
+          sleep 3
+          echo "  Running production health checks..."
+          sleep 1
+          echo "  All systems operational."
+          echo "  App live at: kindred.app"
+          echo "  Deployment complete."
           echo "========================================"
